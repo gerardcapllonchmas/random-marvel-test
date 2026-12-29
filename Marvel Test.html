@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Test: ¿qué héroe Marvel eres?</title>
+<style>
+  :root{
+    --bg:#ffcf3f;
+    --bg-dot:rgba(20,20,20,.14);
+    --panel:#fffdf4;
+    --panel-2:#ffffff;
+    --ink:#16130c;
+    --ink-soft:#4a4232;
+    --red:#d7263d;
+    --blue:#1b4fa0;
+    --yellow:#ffd23f;
+    --shadow:#16130c;
+    --track:rgba(22,19,12,.18);
+    --toast-bg:#16130c;
+    --toast-ink:#fff7dd;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1128;
+      --bg-dot:rgba(255,210,63,.13);
+      --panel:#171e3d;
+      --panel-2:#1e2749;
+      --ink:#f7f1de;
+      --ink-soft:#c9c2ab;
+      --red:#ff4757;
+      --blue:#5b93e6;
+      --shadow:#000000;
+      --track:rgba(247,241,222,.2);
+      --toast-bg:#ffd23f;
+      --toast-ink:#16130c;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100dvh;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle, var(--bg-dot) 1.6px, transparent 1.7px) 0 0/22px 22px,
+      var(--bg);
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:620px;margin:0 auto;position:relative}
+  button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+  .panel{
+    background:var(--panel);
+    border:3px solid var(--ink);
+    border-radius:18px;
+    box-shadow:7px 7px 0 var(--shadow);
+  }
+
+  /* ---------- Pantalla inicial ---------- */
+  .hero{padding:30px 22px 26px;text-align:center;position:relative;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+    background:repeating-conic-gradient(from -90deg at 50% -10%, var(--red) 0deg 6deg, transparent 6deg 14deg);
+    -webkit-mask-image:linear-gradient(to bottom,#000,transparent 62%);
+            mask-image:linear-gradient(to bottom,#000,transparent 62%);
+  }
+  .burst{
+    position:relative;display:inline-block;background:var(--red);color:#fff;
+    font-weight:900;font-style:italic;letter-spacing:.04em;font-size:.85rem;
+    padding:7px 16px;transform:rotate(-2deg);
+    clip-path:polygon(3% 22%,10% 4%,26% 14%,40% 0,55% 12%,70% 2%,82% 14%,96% 6%,97% 30%,100% 52%,95% 74%,98% 92%,82% 86%,68% 100%,54% 88%,38% 100%,25% 87%,9% 96%,4% 76%,0 52%);
+  }
+  h1{
+    position:relative;margin:16px 0 6px;line-height:.98;
+    font-size:clamp(2.3rem,9.5vw,3.6rem);font-weight:900;font-style:italic;
+    text-transform:uppercase;letter-spacing:-.01em;text-wrap:balance;
+  }
+  h1 .hl{color:var(--red);-webkit-text-stroke:1px var(--ink)}
+  .subtitle{position:relative;margin:8px auto 0;max-width:42ch;color:var(--ink-soft);font-size:1.05rem;line-height:1.45}
+  .emblems{
+    position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+    margin:24px auto 6px;max-width:440px;
+  }
+  .emblem-chip{
+    width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);
+    display:grid;place-items:center;color:#fff;box-shadow:3px 3px 0 var(--shadow);
+  }
+  .emblem-chip svg{width:34px;height:34px}
+  .meta{position:relative;margin:16px 0 0;font-weight:700;color:var(--ink-soft);font-size:.95rem}
+  .cta{
+    position:relative;display:block;width:100%;margin-top:18px;min-height:60px;
+    border:3px solid var(--ink);border-radius:14px;background:var(--red);color:#fff;
+    font-size:1.25rem;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.03em;
+    box-shadow:5px 5px 0 var(--shadow);transition:transform .08s ease,box-shadow .08s ease;
+  }
+  .cta:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--shadow)}
+  .cta.secondary{background:var(--blue)}
+  .cta.ghost{background:var(--panel-2);color:var(--ink)}
+
+  /* ---------- Preguntas ---------- */
+  .quiz{padding:22px 20px 20px}
+  .quiz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .qcount{font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.05em;font-size:.92rem}
+  .qcount b{color:var(--red)}
+  .segments{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:22px}
+  .segments i{height:12px;border:2px solid var(--ink);border-radius:4px;background:var(--track);display:block}
+  .segments i.done{background:var(--red)}
+  .segments i.now{background:var(--yellow)}
+  .question{
+    margin:0 0 20px;font-size:clamp(1.45rem,6vw,1.9rem);line-height:1.18;
+    font-weight:900;text-wrap:balance;
+  }
+  .answers{display:grid;gap:12px}
+  .answer{
+    display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:62px;
+    padding:13px 16px;border:3px solid var(--ink);border-radius:14px;
+    background:var(--panel-2);color:var(--ink);font-size:1.05rem;font-weight:650;line-height:1.3;
+    box-shadow:4px 4px 0 var(--shadow);transition:transform .08s ease,box-shadow .08s ease,background .12s ease,color .12s ease;
+  }
+  .answer:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}
+  .answer:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+  .answer .letter{
+    flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    border:3px solid var(--ink);background:var(--yellow);color:#16130c;
+    font-weight:900;font-style:italic;font-size:1.05rem;
+  }
+  .answer.selected{background:var(--red);color:#fff}
+  .answer.selected .letter{background:#fff;color:var(--red)}
+  .quiz-nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+  .nav-btn{
+    min-height:50px;padding:10px 20px;border:3px solid var(--ink);border-radius:12px;
+    background:var(--panel-2);color:var(--ink);font-weight:850;font-size:1rem;
+    box-shadow:4px 4px 0 var(--shadow);transition:transform .08s ease,box-shadow .08s ease,opacity .12s ease;
+  }
+  .nav-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+  .nav-btn.next{background:var(--blue);color:#fff}
+  .nav-btn[disabled]{opacity:.35;box-shadow:none;cursor:default}
+  .hint{margin:14px 2px 0;color:var(--ink-soft);font-size:.9rem;text-align:center}
+
+  /* ---------- Calculando ---------- */
+  .calculating{padding:56px 22px;text-align:center}
+  .calc-emblem{
+    width:110px;height:110px;margin:0 auto 20px;border-radius:50%;
+    border:3px solid var(--ink);background:var(--blue);color:#fff;
+    display:grid;place-items:center;box-shadow:5px 5px 0 var(--shadow);
+    animation:pulse .55s ease-in-out infinite alternate;
+  }
+  .calc-emblem svg{width:66px;height:66px}
+  @keyframes pulse{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.09) rotate(3deg)}}
+  .calculating p{margin:0;font-size:1.3rem;font-weight:900;font-style:italic;text-transform:uppercase}
+
+  /* ---------- Resultado ---------- */
+  .result{overflow:hidden;position:relative}
+  .result-head{
+    padding:34px 22px 26px;text-align:center;color:#fff;position:relative;
+    background:linear-gradient(150deg,var(--h1),var(--h2));
+  }
+  .result-head::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
+    background:radial-gradient(circle,rgba(255,255,255,.9) 1.6px,transparent 1.7px) 0 0/20px 20px;
+    -webkit-mask-image:linear-gradient(to top,#000,transparent 70%);
+            mask-image:linear-gradient(to top,#000,transparent 70%);
+  }
+  .result-kicker{position:relative;margin:0;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.14em;font-size:.85rem;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+  .result-emblem{
+    position:relative;width:132px;height:132px;margin:18px auto 8px;border-radius:50%;
+    background:#fffdf4;border:4px solid #16130c;display:grid;place-items:center;
+    box-shadow:6px 6px 0 rgba(0,0,0,.45);color:var(--h1);
+  }
+  .result-emblem svg{width:84px;height:84px}
+  .result-name{
+    position:relative;margin:10px 0 2px;font-size:clamp(2.2rem,10vw,3.4rem);line-height:1;
+    font-weight:900;font-style:italic;text-transform:uppercase;text-shadow:3px 3px 0 rgba(0,0,0,.4);
+    text-wrap:balance;
+  }
+  .result-tagline{position:relative;margin:6px auto 0;max-width:40ch;font-size:1.08rem;font-weight:650;line-height:1.4;text-shadow:1px 1px 0 rgba(0,0,0,.35)}
+  .compat{
+    position:relative;display:inline-flex;align-items:baseline;gap:8px;margin-top:20px;
+    background:#fffdf4;color:#16130c;border:3px solid #16130c;border-radius:999px;
+    padding:8px 22px;box-shadow:4px 4px 0 rgba(0,0,0,.45);transform:rotate(-1.5deg);
+  }
+  .compat b{font-size:2rem;font-weight:900;font-style:italic;color:var(--red);line-height:1}
+  .compat span{font-weight:800;text-transform:uppercase;font-size:.8rem;letter-spacing:.06em}
+  .result-body{padding:24px 22px 22px}
+  .result-desc{margin:0;font-size:1.08rem;line-height:1.55}
+  .traits{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 4px;padding:0;list-style:none}
+  .traits li{
+    border:2.5px solid var(--ink);border-radius:999px;padding:6px 15px;
+    font-weight:800;font-size:.95rem;background:var(--yellow);color:#16130c;
+    box-shadow:2.5px 2.5px 0 var(--shadow);
+  }
+  .fact-grid{display:grid;gap:14px;margin-top:20px}
+  @media (min-width:560px){.fact-grid{grid-template-columns:1fr 1fr}}
+  .fact{border:3px solid var(--ink);border-radius:14px;padding:15px 16px;background:var(--panel-2)}
+  .fact h3{margin:0 0 6px;font-size:.82rem;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--red)}
+  .fact p{margin:0;line-height:1.45;font-weight:600}
+  .bubble{
+    position:relative;margin:22px 0 4px;padding:18px 20px;border:3px solid var(--ink);
+    border-radius:18px;background:var(--panel-2);
+    font-size:1.25rem;font-weight:850;font-style:italic;line-height:1.35;text-align:center;
+  }
+  .bubble::after{
+    content:"";position:absolute;left:50%;bottom:-14px;width:22px;height:22px;
+    background:var(--panel-2);border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);
+    transform:translateX(-50%) rotate(45deg);
+  }
+  .bubble small{display:block;margin-top:8px;font-size:.8rem;font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft)}
+  .affinity{margin-top:30px}
+  .affinity h3{margin:0 0 14px;font-size:.85rem;font-weight:900;text-transform:uppercase;letter-spacing:.1em}
+  .aff-row{display:grid;grid-template-columns:118px 1fr 46px;align-items:center;gap:10px;margin-bottom:10px;font-weight:750;font-size:.95rem}
+  .aff-row .bar{height:16px;border:2.5px solid var(--ink);border-radius:6px;background:var(--track);overflow:hidden}
+  .aff-row .bar i{display:block;height:100%;width:0;border-radius:3px;transition:width .8s cubic-bezier(.2,.9,.25,1)}
+  .aff-row .pct{text-align:right;font-weight:900}
+  .second{
+    display:flex;align-items:center;gap:15px;margin-top:20px;padding:15px 16px;
+    border:3px dashed var(--ink);border-radius:14px;background:var(--panel-2);
+  }
+  .second .emblem-chip{width:54px;height:54px;flex:0 0 auto}
+  .second .emblem-chip svg{width:33px;height:33px}
+  .second p{margin:0;line-height:1.4}
+  .second b{font-size:1.08rem}
+  .result-actions{display:grid;gap:12px;margin-top:24px}
+  @media (min-width:560px){.result-actions{grid-template-columns:1fr 1fr}.result-actions .cta{margin-top:0}}
+  .result-actions .cta{margin-top:0;font-size:1.05rem;min-height:56px}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:20;
+    background:var(--toast-bg);color:var(--toast-ink);border:3px solid var(--ink);
+    border-radius:999px;padding:12px 22px;font-weight:850;box-shadow:4px 4px 0 var(--shadow);
+    transition:opacity .18s ease,transform .18s ease;max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+  .confetti i{position:absolute;top:-14px;display:block;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(560px) rotate(560deg);opacity:.15}}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  [hidden]{display:none !important}
+  @media (prefers-reduced-motion: reduce){
+    .calc-emblem{animation:none}
+    .confetti{display:none}
+    .aff-row .bar i{transition:none}
+    *{scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- Inicio -->
+  <section id="screen-start" class="panel hero" aria-labelledby="title">
+    <span class="burst">¡Test de personalidad!</span>
+    <h1 id="title">¿Qué héroe <span class="hl">Marvel</span> eres?</h1>
+    <p class="subtitle">Responde 10 preguntas sobre cómo eres de verdad (sin hacer trampas, que nos conocemos) y descubre qué héroe llevas dentro.</p>
+    <div class="emblems" id="emblems" aria-hidden="true"></div>
+    <p class="meta">10 preguntas · 4 respuestas · 2 minutos</p>
+    <button class="cta" id="btn-start" type="button">¡Empezar el test!</button>
+  </section>
+
+  <!-- Preguntas -->
+  <section id="screen-quiz" class="panel quiz" hidden aria-labelledby="question-text">
+    <div class="quiz-top">
+      <span class="qcount">Pregunta <b id="q-num">1</b> de 10</span>
+      <span class="qcount" id="q-pct">0%</span>
+    </div>
+    <div class="segments" id="segments" role="progressbar" aria-label="Progreso del test" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div>
+    <h2 class="question" id="question-text" tabindex="-1"></h2>
+    <div class="answers" id="answers" role="group" aria-label="Respuestas"></div>
+    <div class="quiz-nav">
+      <button class="nav-btn" id="btn-back" type="button">← Volver</button>
+      <button class="nav-btn next" id="btn-next" type="button" disabled>Siguiente →</button>
+    </div>
+    <p class="hint">Toca una respuesta para avanzar. Puedes volver atrás si te arrepientes, héroe.</p>
+  </section>
+
+  <!-- Calculando -->
+  <section id="screen-calc" class="panel calculating" hidden aria-live="polite">
+    <div class="calc-emblem" id="calc-emblem" aria-hidden="true"></div>
+    <p id="calc-text">Analizando tu ADN heroico…</p>
+  </section>
+
+  <!-- Resultado -->
+  <section id="screen-result" class="panel result" hidden aria-labelledby="result-name">
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="result-head" id="result-head">
+      <p class="result-kicker">Tu héroe interior es…</p>
+      <div class="result-emblem" id="result-emblem" aria-hidden="true"></div>
+      <h2 class="result-name" id="result-name" tabindex="-1"></h2>
+      <p class="result-tagline" id="result-tagline"></p>
+      <div class="compat"><b id="result-pct">0%</b><span>de compatibilidad</span></div>
+    </div>
+    <div class="result-body">
+      <p class="result-desc" id="result-desc"></p>
+      <ul class="traits" id="result-traits" aria-label="Tus rasgos de héroe"></ul>
+      <div class="fact-grid">
+        <div class="fact">
+          <h3>Tu poder destacado</h3>
+          <p id="result-power"></p>
+        </div>
+        <div class="fact">
+          <h3>Tu punto débil</h3>
+          <p id="result-weak"></p>
+        </div>
+      </div>
+      <blockquote class="bubble">
+        <span id="result-phrase"></span>
+        <small>Tu frase de batalla</small>
+      </blockquote>
+      <div class="affinity">
+        <h3>Tu afinidad con los héroes</h3>
+        <div id="affinity-rows"></div>
+      </div>
+      <div class="second" id="second-box"></div>
+      <div class="result-actions">
+        <button class="cta" id="btn-again" type="button">Repetir el test</button>
+        <button class="cta secondary" id="btn-copy" type="button">Copiar mi resultado</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* Emblemas dibujados a mano en SVG (sin imágenes externas) */
+var EMBLEMS = {
+  spiderman:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M42 46 L22 30 L13 42"/><path d="M41 55 L17 50 L9 62"/><path d="M42 64 L21 75 L15 88"/><path d="M58 46 L78 30 L87 42"/><path d="M59 55 L83 50 L91 62"/><path d="M58 64 L79 75 L85 88"/><ellipse cx="50" cy="60" rx="10" ry="15" fill="currentColor" stroke="none"/><circle cx="50" cy="41" r="7.5" fill="currentColor" stroke="none"/></svg>',
+  ironman:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" aria-hidden="true"><circle cx="50" cy="50" r="38"/><polygon points="50,28 69,63 31,63" stroke-linejoin="round"/><circle cx="50" cy="51" r="6" fill="currentColor" stroke="none"/></svg>',
+  thor:'<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="58,4 24,55 45,55 36,96 78,40 55,40" fill="currentColor"/></svg>',
+  hulk:'<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><rect x="27" y="26" width="11" height="30" rx="5.5"/><rect x="41" y="20" width="11" height="36" rx="5.5"/><rect x="55" y="20" width="11" height="36" rx="5.5"/><rect x="69" y="27" width="11" height="29" rx="5.5"/><path d="M24 52 h56 v24 a14 14 0 0 1 -14 14 H38 a14 14 0 0 1 -14 -14 Z"/><ellipse cx="24" cy="68" rx="9" ry="15" transform="rotate(18 24 68)"/></svg>',
+  capitan:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#c0272d"/><circle cx="50" cy="50" r="34" fill="#fffdf4"/><circle cx="50" cy="50" r="24" fill="#1d4e9e"/><polygon points="50,34 54.7,45.4 67,45.8 57.4,53.2 60.8,65 50,58 39.2,65 42.6,53.2 33,45.8 45.3,45.4" fill="#fffdf4"/></svg>',
+  panther:'<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M24 10 L34 12 L26 88 L17 86 Z"/><path d="M46 6 L56 8 L50 94 L41 92 Z"/><path d="M68 10 L78 12 L74 88 L65 86 Z"/></svg>',
+  strange:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" aria-hidden="true"><path d="M8 50 Q50 10 92 50 Q50 90 8 50 Z"/><circle cx="50" cy="50" r="15" fill="currentColor" stroke="none"/><path d="M50 18 V30 M24 32 L33 40 M76 32 L67 40"/></svg>',
+  wanda:'<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M16 82 L11 26 L35 50 L50 18 L65 50 L89 26 L84 82 Q50 66 16 82 Z"/></svg>'
+};
+
+var HEROES = {
+  spiderman:{
+    name:"Spider-Man", c1:"#d7263d", c2:"#1b3a8f",
+    tagline:"El héroe de barrio con el corazón más grande que la ciudad.",
+    desc:"Eres de los que ayudan sin pensarlo dos veces, aunque luego llegues tarde a todo lo demás. Tienes un humor que aparece justo en el peor momento (y que, curiosamente, suele salvar la situación) y una lealtad a prueba de bombas con tu gente. No necesitas ser el más fuerte: eres el que nunca se rinde.",
+    traits:["Ingenioso","Leal","Con mucho humor","De buen corazón"],
+    power:"Tu sentido arácnido social: notas al instante cuándo alguien necesita ayuda, aunque no diga nada.",
+    weak:"Querer estar en todas partes a la vez. A veces también toca descansar, héroe.",
+    phrase:"«Un gran poder conlleva una gran responsabilidad»"
+  },
+  ironman:{
+    name:"Iron Man", c1:"#c0272d", c2:"#e8a30c",
+    tagline:"Genio, inventor y alérgico a la palabra «imposible».",
+    desc:"Tu cabeza nunca se apaga: siempre estás ideando, mejorando o desmontando algo para ver cómo funciona. Te encanta resolver problemas que otros dan por perdidos y tienes una confianza que contagia (a veces un pelín de más, pero se te perdona). Detrás del sarcasmo hay alguien que se deja la piel por los suyos.",
+    traits:["Ingenioso","Seguro de ti","Creativo","Sarcástico"],
+    power:"Convertir cualquier problema en un proyecto. Si no existe la solución, la fabricas.",
+    weak:"Pedir ayuda. Tu armadura es genial, pero no tienes que llevarla siempre puesta.",
+    phrase:"«Yo soy Iron Man»"
+  },
+  thor:{
+    name:"Thor", c1:"#315fa8", c2:"#c0272d",
+    tagline:"Energía de trueno y corazón de oro (con capa, claro).",
+    desc:"Llegas a los sitios y se nota: tienes una energía que levanta el ánimo de todo el grupo. Eres valiente, directo y de los que celebran la vida a lo grande, pero también has aprendido que la verdadera fuerza está en proteger a los tuyos, no en presumir de martillo. Contigo, cualquier plan se convierte en aventura.",
+    traits:["Valiente","Alegre","Protector","Carismático"],
+    power:"Tu presencia: donde estás tú, la gente se siente capaz de todo.",
+    weak:"La paciencia. Lo quieres todo ya, y a veces el trueno tiene que esperar su momento.",
+    phrase:"«¡Por Asgard!»"
+  },
+  hulk:{
+    name:"Hulk", c1:"#2e9e4f", c2:"#5b3a8e",
+    tagline:"Tranquilo por fuera, volcán por dentro. Y con un corazón enorme.",
+    desc:"Eres más sensible de lo que la gente cree: sientes todo a lo grande, lo bueno y lo malo. Cuando algo te importa de verdad, sacas una fuerza que ni tú sabías que tenías, y nadie puede pararte. Tu reto no es ser fuerte, es aprender a dirigir esa energía… y la estás dominando mejor de lo que piensas.",
+    traits:["Apasionado","Fuerte","Sensible","Auténtico"],
+    power:"Tu fuerza interior: cuando te enfadas por una injusticia, mueves montañas.",
+    weak:"Guardártelo todo hasta explotar. Hablar antes también es de héroes.",
+    phrase:"«¡Hulk aplasta!»"
+  },
+  capitan:{
+    name:"Capitán América", c1:"#1d4e9e", c2:"#c0272d",
+    tagline:"El de los valores claros y la palabra que vale oro.",
+    desc:"Eres la persona en la que todos confían cuando las cosas se ponen feas. Tienes principios firmes, defiendes a quien lo necesita aunque te cueste, y nunca dejas a nadie atrás. Puede que a veces parezcas de otra época, pero tu brújula moral es justo lo que el equipo necesita para no perderse.",
+    traits:["Íntegro","Valiente","Fiable","Líder natural"],
+    power:"Tu ejemplo: sin dar discursos, haces que los demás quieran ser mejores.",
+    weak:"Cargarte todo tú solo. Hasta el Capitán necesita un equipo.",
+    phrase:"«Podría hacer esto todo el día»"
+  },
+  panther:{
+    name:"Black Panther", c1:"#23232e", c2:"#7c3aed",
+    tagline:"Calma, elegancia y una fuerza que no necesita gritar.",
+    desc:"Observas antes de actuar y cuando actúas, aciertas. Tienes una presencia tranquila que impone respeto sin levantar la voz, y un sentido del deber enorme hacia tu gente y tus raíces. No buscas el foco: prefieres hacer las cosas bien, con cabeza y con corazón. Wakanda estaría orgullosa.",
+    traits:["Sereno","Sabio","Respetuoso","Determinado"],
+    power:"Tu equilibrio: piensas con la cabeza fría incluso cuando todo arde alrededor.",
+    weak:"Guardarte tus preocupaciones. Compartir el peso también es reinar bien.",
+    phrase:"«¡Wakanda por siempre!»"
+  },
+  strange:{
+    name:"Doctor Strange", c1:"#d97706", c2:"#0f766e",
+    tagline:"La mente que ve lo que los demás ni imaginan.",
+    desc:"Eres curioso hasta la médula: te encanta entender cómo funciona todo, desde el universo hasta la cabeza de tus amigos. Tienes una intuición especial para ver soluciones donde otros solo ven problemas, y un punto misterioso que intriga a todo el mundo. Tu superpoder real es aprender: nada se te resiste si te empeñas.",
+    traits:["Curioso","Intuitivo","Analítico","Misterioso"],
+    power:"Ver el panorama completo: conectas ideas que nadie más había relacionado.",
+    weak:"Querer controlarlo todo. A veces hay que soltar y confiar en el hechizo.",
+    phrase:"«Dormammu, he venido a negociar»"
+  },
+  wanda:{
+    name:"Wanda Maximoff", c1:"#b91c3f", c2:"#7f1d3a",
+    tagline:"Emoción pura con el poder de cambiarlo todo.",
+    desc:"Sientes la vida en alta definición: amas fuerte, te implicas de verdad y tu empatía es tu mayor fuerza. Tienes una imaginación capaz de crear mundos enteros y una determinación que aparece justo cuando proteges a quien quieres. Tu historia demuestra que de lo más difícil puede nacer lo más poderoso.",
+    traits:["Empática","Intensa","Imaginativa","Resiliente"],
+    power:"Tu corazón: conviertes lo que sientes en la energía para cambiar las cosas.",
+    weak:"Vivirlo todo tan fuerte que a veces te olvidas de cuidarte a ti.",
+    phrase:"«No tienes ni idea de lo poderosa que soy»"
+  }
+};
+
+/* Cada respuesta suma 3 puntos a un héroe y 1 a otro */
+var QUESTIONS = [
+  { q:"Tu plan perfecto de sábado es…", a:[
+    ["Explorar la ciudad sin rumbo, a ver qué pasa","spiderman","thor"],
+    ["Montar algo en casa: un invento, un setup, un proyecto","ironman","strange"],
+    ["Quedada épica con amigos, risas y algo rico de comer","thor","hulk"],
+    ["Plan tranquilo en casa: peli, manta y cero dramas","wanda","panther"]
+  ]},
+  { q:"En tu grupo de amigos, tú eres…", a:[
+    ["El que suelta el chiste en el peor momento","spiderman","ironman"],
+    ["El que organiza todo y pone orden","capitan","panther"],
+    ["El que escucha y da el consejo sabio","strange","wanda"],
+    ["El que aparece cuando hay lío y lo resuelve","hulk","thor"]
+  ]},
+  { q:"¿Cómo resuelves un problema difícil?", a:[
+    ["Analizo y busco la solución más ingeniosa","ironman","spiderman"],
+    ["Voy de frente, sin miedo","thor","capitan"],
+    ["Busco otra perspectiva: a veces la respuesta es rara","strange","wanda"],
+    ["Primero protejo a los míos, luego ya vemos","panther","capitan"]
+  ]},
+  { q:"Tu mayor virtud es…", a:[
+    ["Nunca me rindo, aunque todo salga mal","hulk","spiderman"],
+    ["Mi cabeza: siempre se me ocurre algo","ironman","strange"],
+    ["Mi corazón: siento todo muy fuerte","wanda","hulk"],
+    ["Mi calma: pienso antes de actuar","panther","capitan"]
+  ]},
+  { q:"¿Qué te saca de quicio de verdad?", a:[
+    ["Que traten mal a alguien inocente","capitan","wanda"],
+    ["Que me digan que algo es imposible","ironman","thor"],
+    ["Que me controlen o me encierren","hulk","spiderman"],
+    ["Que haya caos y nadie ponga orden","panther","strange"]
+  ]},
+  { q:"Elige un lugar para perderte un rato:", a:[
+    ["Una azotea con vistas a toda la ciudad","spiderman","panther"],
+    ["Un taller lleno de herramientas y pantallas","ironman","hulk"],
+    ["Un sitio con historia, templos y misterios","strange","thor"],
+    ["Un rincón tranquilo rodeado de naturaleza","wanda","hulk"]
+  ]},
+  { q:"En una pelea (de videojuego, vale) tu estilo es…", a:[
+    ["Rápido y esquivando: golpeo y me muevo","spiderman","strange"],
+    ["Fuerza bruta, a lo bestia","hulk","thor"],
+    ["Estrategia y trabajo en equipo","capitan","ironman"],
+    ["Poderes raros que nadie entiende","wanda","spiderman"]
+  ]},
+  { q:"¿Qué dicen de ti tus amigos?", a:[
+    ["«Siempre estás cuando se te necesita»","capitan","panther"],
+    ["«Tienes una energía que contagia»","thor","hulk"],
+    ["«Eres un misterio con patas»","panther","strange"],
+    ["«Contigo nunca hay un momento aburrido»","spiderman","wanda"]
+  ]},
+  { q:"Elige un objeto legendario:", a:[
+    ["Un martillo que solo obedece a los dignos","thor","capitan"],
+    ["Un libro de hechizos antiguo","strange","wanda"],
+    ["Unas garras de vibranium","panther","ironman"],
+    ["Algo que canalice tu energía interior","wanda","hulk"]
+  ]},
+  { q:"Tu frase antes de la batalla final sería…", a:[
+    ["«¡A por todas, que hoy hacemos historia!»","thor","ironman"],
+    ["«Respira. Todo tiene un porqué.»","strange","panther"],
+    ["«Que nadie me haga enfadar…»","hulk","ironman"],
+    ["«Protejo a los míos, cueste lo que cueste»","capitan","wanda"]
+  ]}
+];
+
+var LETTERS = ["A","B","C","D"];
+var order = [];        /* respuestas barajadas por pregunta */
+var answers = [];      /* índice elegido en cada pregunta (o null) */
+var current = 0;
+var advancing = false;
+var advanceTimer = null;
+var lastResult = null;
+
+var $ = function(id){ return document.getElementById(id); };
+var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function show(id){
+  ["screen-start","screen-quiz","screen-calc","screen-result"].forEach(function(s){
+    $(s).hidden = (s !== id);
+  });
+  window.scrollTo(0, 0);
+}
+
+/* Emblemas de la pantalla inicial */
+(function(){
+  var box = $("emblems");
+  Object.keys(HEROES).forEach(function(key){
+    var h = HEROES[key];
+    var chip = document.createElement("span");
+    chip.className = "emblem-chip";
+    chip.style.background = "linear-gradient(145deg," + h.c1 + "," + h.c2 + ")";
+    chip.innerHTML = EMBLEMS[key];
+    box.appendChild(chip);
+  });
+  var seg = $("segments");
+  for (var i = 0; i < QUESTIONS.length; i++) seg.appendChild(document.createElement("i"));
+})();
+
+function startTest(){
+  order = QUESTIONS.map(function(q){ return shuffle(q.a); });
+  answers = QUESTIONS.map(function(){ return null; });
+  current = 0;
+  advancing = false;
+  show("screen-quiz");
+  renderQuestion(true);
+}
+
+function renderQuestion(focus){
+  var q = QUESTIONS[current];
+  $("q-num").textContent = current + 1;
+  var done = answers.filter(function(a){ return a !== null; }).length;
+  $("q-pct").textContent = Math.round(done / QUESTIONS.length * 100) + "%";
+  var seg = $("segments");
+  seg.setAttribute("aria-valuenow", done);
+  Array.prototype.forEach.call(seg.children, function(el, i){
+    el.className = i < current ? "done" : (i === current ? "now" : "");
+  });
+  $("question-text").textContent = q.q;
+
+  var box = $("answers");
+  box.innerHTML = "";
+  order[current].forEach(function(ans, i){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "answer" + (answers[current] === i ? " selected" : "");
+    btn.setAttribute("aria-pressed", answers[current] === i ? "true" : "false");
+    var letter = document.createElement("span");
+    letter.className = "letter";
+    letter.textContent = LETTERS[i];
+    var text = document.createElement("span");
+    text.textContent = ans[0];
+    btn.appendChild(letter);
+    btn.appendChild(text);
+    btn.addEventListener("click", function(){ choose(i); });
+    box.appendChild(btn);
+  });
+
+  $("btn-back").textContent = current === 0 ? "← Salir" : "← Volver";
+  var next = $("btn-next");
+  next.textContent = current === QUESTIONS.length - 1 ? "Ver resultado ★" : "Siguiente →";
+  next.disabled = answers[current] === null;
+  if (focus) $("question-text").focus({ preventScroll:true });
+}
+
+function choose(i){
+  if (advancing) return;
+  answers[current] = i;
+  Array.prototype.forEach.call($("answers").children, function(el, j){
+    el.classList.toggle("selected", j === i);
+    el.setAttribute("aria-pressed", j === i ? "true" : "false");
+  });
+  $("btn-next").disabled = false;
+  advancing = true;
+  advanceTimer = setTimeout(function(){
+    advancing = false;
+    goNext();
+  }, reducedMotion ? 60 : 320);
+}
+
+function goNext(){
+  if (answers[current] === null) return;
+  if (current < QUESTIONS.length - 1){
+    current++;
+    renderQuestion(true);
+  } else {
+    calculate();
+  }
+}
+
+$("btn-start").addEventListener("click", startTest);
+$("btn-again").addEventListener("click", startTest);
+$("btn-next").addEventListener("click", function(){
+  if (advancing){ clearTimeout(advanceTimer); advancing = false; }
+  goNext();
+});
+$("btn-back").addEventListener("click", function(){
+  if (advancing) return;
+  if (current === 0){ show("screen-start"); }
+  else { current--; renderQuestion(true); }
+});
+
+function calculate(){
+  show("screen-calc");
+  var keys = Object.keys(HEROES);
+  var idx = 0;
+  var emblemBox = $("calc-emblem");
+  function cycle(){
+    var key = keys[idx % keys.length];
+    emblemBox.style.background = "linear-gradient(145deg," + HEROES[key].c1 + "," + HEROES[key].c2 + ")";
+    emblemBox.innerHTML = EMBLEMS[key];
+    idx++;
+  }
+  cycle();
+  var timer = reducedMotion ? null : setInterval(cycle, 180);
+  setTimeout(function(){
+    if (timer) clearInterval(timer);
+    renderResult(computeScores());
+  }, reducedMotion ? 250 : 1300);
+}
+
+function computeScores(){
+  var score = {}, primary = {}, maxPossible = {};
+  Object.keys(HEROES).forEach(function(k){ score[k] = 0; primary[k] = 0; maxPossible[k] = 0; });
+  QUESTIONS.forEach(function(q){
+    var best = {};
+    q.a.forEach(function(ans){
+      best[ans[1]] = Math.max(best[ans[1]] || 0, 3);
+      best[ans[2]] = Math.max(best[ans[2]] || 0, 1);
+    });
+    Object.keys(best).forEach(function(k){ maxPossible[k] += best[k]; });
+  });
+  answers.forEach(function(choice, qi){
+    var ans = order[qi][choice];
+    score[ans[1]] += 3;
+    score[ans[2]] += 1;
+    primary[ans[1]] += 1;
+  });
+  var ranked = Object.keys(HEROES).map(function(k){
+    var ratio = maxPossible[k] ? score[k] / maxPossible[k] : 0;
+    return {
+      key:k, score:score[k], primary:primary[k],
+      pct: Math.min(98, Math.round(55 + 45 * ratio)),
+      tie: Math.random()
+    };
+  }).sort(function(a, b){
+    return (b.score - a.score) || (b.primary - a.primary) || (b.tie - a.tie);
+  });
+  return ranked;
+}
+
+function renderResult(ranked){
+  var top = ranked[0], second = ranked[1];
+  var hero = HEROES[top.key], hero2 = HEROES[second.key];
+  lastResult = { top:top, second:second };
+
+  var head = $("result-head");
+  head.style.setProperty("--h1", hero.c1);
+  head.style.setProperty("--h2", hero.c2);
+  $("result-emblem").style.color = hero.c1;
+  $("result-emblem").innerHTML = EMBLEMS[top.key];
+  $("result-name").textContent = hero.name;
+  $("result-tagline").textContent = hero.tagline;
+  $("result-pct").textContent = top.pct + "%";
+  $("result-desc").textContent = hero.desc;
+  $("result-power").textContent = hero.power;
+  $("result-weak").textContent = hero.weak;
+  $("result-phrase").textContent = hero.phrase;
+
+  var traits = $("result-traits");
+  traits.innerHTML = "";
+  hero.traits.forEach(function(t){
+    var li = document.createElement("li");
+    li.textContent = t;
+    traits.appendChild(li);
+  });
+
+  var rows = $("affinity-rows");
+  rows.innerHTML = "";
+  ranked.slice(0, 3).forEach(function(r){
+    var row = document.createElement("div");
+    row.className = "aff-row";
+    var name = document.createElement("span");
+    name.textContent = HEROES[r.key].name;
+    var bar = document.createElement("span");
+    bar.className = "bar";
+    var fill = document.createElement("i");
+    fill.style.background = "linear-gradient(90deg," + HEROES[r.key].c1 + "," + HEROES[r.key].c2 + ")";
+    bar.appendChild(fill);
+    var pct = document.createElement("span");
+    pct.className = "pct";
+    pct.textContent = r.pct + "%";
+    row.appendChild(name); row.appendChild(bar); row.appendChild(pct);
+    rows.appendChild(row);
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ fill.style.width = r.pct + "%"; });
+    });
+  });
+
+  $("second-box").innerHTML =
+    '<span class="emblem-chip" style="background:linear-gradient(145deg,' + hero2.c1 + ',' + hero2.c2 + ')">' + EMBLEMS[second.key] + '</span>' +
+    '<p>Tu segundo héroe más parecido es <b>' + hero2.name + '</b> (' + second.pct + '%). ' +
+    'Ese lado tuyo aparece cuando la situación lo pide.</p>';
+
+  show("screen-result");
+  $("result-name").focus({ preventScroll:true });
+  launchConfetti(hero);
+}
+
+function launchConfetti(hero){
+  if (reducedMotion) return;
+  var box = $("confetti");
+  box.innerHTML = "";
+  var colors = [hero.c1, hero.c2, "#ffd23f", "#ffffff"];
+  for (var i = 0; i < 42; i++){
+    var piece = document.createElement("i");
+    var size = 6 + Math.random() * 7;
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.width = size + "px";
+    piece.style.height = (Math.random() > .5 ? size : size * .45) + "px";
+    piece.style.background = colors[i % colors.length];
+    piece.style.borderRadius = Math.random() > .6 ? "50%" : "2px";
+    piece.style.animationDuration = (1.5 + Math.random() * 1.4) + "s";
+    piece.style.animationDelay = (Math.random() * .35) + "s";
+    box.appendChild(piece);
+  }
+  setTimeout(function(){ box.innerHTML = ""; }, 3600);
+}
+
+var toastTimer = null;
+function toast(msg){
+  var el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+
+$("btn-copy").addEventListener("click", function(){
+  if (!lastResult) return;
+  var hero = HEROES[lastResult.top.key];
+  var hero2 = HEROES[lastResult.second.key];
+  var text = "¡Soy " + hero.name + "! (" + lastResult.top.pct + "% de compatibilidad)\n" +
+    hero.tagline + "\n" +
+    "Mis rasgos: " + hero.traits.join(", ") + ".\n" +
+    "Mi frase de batalla: " + hero.phrase + "\n" +
+    "Mi segundo héroe más parecido: " + hero2.name + " (" + lastResult.second.pct + "%).\n" +
+    "¿Y tú, qué héroe Marvel eres?";
+  function done(){ toast("¡Resultado copiado! Pégalo donde quieras."); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { toast("No se pudo copiar automáticamente."); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else {
+    fallback();
+  }
+});
+</script>
+</body>
+</html>
